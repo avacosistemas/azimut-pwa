@@ -27,12 +27,30 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              {
+                "glob": "**/*",
+                "input": "node_modules/@avacosistemas/core/assets",
+                "output": "assets",
+                "followSymlinks": true
+              },
+              "src/assets",
+              {
+                "glob": "**/*",
+                "input": "node_modules/tinymce",
+                "output": "tinymce"
+              }
             ],
             "styles": [
               "src/styles.scss"
             ],
-            "scripts": []
+            "scripts": [],
+            "preserveSymlinks": true,
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "node_modules/@avacosistemas/core/assets/styles",
+                "node_modules/@avacosistemas/core"
+              ]
+            }
           },
           "configurations": {
             "production": {

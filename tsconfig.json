@@ -1,4 +1,3 @@
-/* To learn more about this file see: https://angular.io/config/tsconfig. */
 {
   "compileOnSave": false,
   "compilerOptions": {
@@ -21,7 +20,28 @@
     "lib": [
       "ES2022",
       "dom"
-    ]
+    ],
+    "paths": {
+      "@fwk": [
+        "node_modules/@avacosistemas/core"
+      ],
+      "@fwk/core": [
+        "node_modules/@avacosistemas/core"
+      ],
+      "@avacosistemas/core": [
+        "node_modules/@avacosistemas/core"
+      ],
+      "@fwk/*": [
+        "node_modules/@avacosistemas/core/*"
+      ],
+      "environments/*": [
+        "src/environments/*"
+      ],
+      "app/*": [
+        "src/app/*"
+      ]
+    },
+    "baseUrl": "."
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

@@ -1,13 +1,54 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <title>App</title>
-  <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <title>AZIMUT - APP</title>
+    <meta charset="utf-8">
+    <meta name="description" content="Administrador de AZIMUT">
+    <meta name="language" content="Spanish">
+    <meta name="revisit-after" content="1 days">
+    <meta name="author" content="PREMEC">
+
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, minimum-scale=1.0">
+    <base href="/">
+
+    <link rel="icon" type="image/png" href="assets/images/logo/logo-azimut-sm.svg">
+    <meta name="msapplication-TileColor" content="#ffffff" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <link href="assets/fonts/inter/inter.css" rel="stylesheet">
+    <link href="https://fonts.gstatic.com" rel="preconnect">
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="assets/styles/splash-screen.css" rel="stylesheet">
+    <link href="assets/styles/style.css" rel="stylesheet">
+    <style>
+        :root {
+            --fwk-primary: #EF7D0A;
+            --fwk-sidebar-bg: #18181b;
+        }
+        body fwk-splash-screen {
+            background-color: var(--fwk-sidebar-bg) !important;
+        }
+        body fwk-splash-screen .spinner > div {
+            background-color: var(--fwk-primary) !important;
+        }
+    </style>
+    <meta name="application-version" content="1.0.50">
 </head>
+
 <body>
-  <app-root></app-root>
+    <fwk-splash-screen>
+        <img src="assets/images/logo/logo-azimut-sm.svg" alt="Logo" loading="lazy" onerror="this.style.display='none'">
+        <div class="spinner">
+            <div class="bounce1"></div>
+            <div class="bounce2"></div>
+            <div class="bounce3"></div>
+        </div>
+    </fwk-splash-screen>
+    <app-root></app-root>
 </body>
+
 </html>
