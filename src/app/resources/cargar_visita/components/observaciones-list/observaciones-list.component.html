@@ -1,0 +1,163 @@
+<div class="rounded-2xl border bg-card shadow-md overflow-hidden">
+    <div class="px-4 sm:px-5 py-4 border-b flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+        <div class="min-w-0">
+            <div class="flex items-center gap-3">
+                <mat-icon class="icon-size-5 text-primary-500 shrink-0"
+                    svgIcon="heroicons_outline:list-bullet"></mat-icon>
+                <h3 class="text-lg font-semibold text-default m-0">
+                    {{ 'cv_obs_titulo' | translate:'cargar_visita' }} ({{ observaciones.length }})
+                </h3>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="inline-flex rounded-lg border p-1 bg-default self-start sm:self-auto">
+                <button type="button" (click)="filtro = 'TODAS'"
+                    class="px-3 py-1.5 text-sm font-medium rounded-md transition-colors border-0 cursor-pointer"
+                    [ngClass]="filtro === 'TODAS'
+                        ? 'bg-card text-default shadow-md'
+                        : 'bg-transparent text-secondary hover:text-default'">
+                    {{ 'cv_obs_filtro_todas' | translate:'cargar_visita' }} ({{ observaciones.length }})
+                </button>
+                <button type="button" (click)="filtro = 'PREVIAS'"
+                    class="px-3 py-1.5 text-sm font-medium rounded-md transition-colors border-0 cursor-pointer"
+                    [ngClass]="filtro === 'PREVIAS'
+                        ? 'bg-card text-default shadow-md'
+                        : 'bg-transparent text-secondary hover:text-default'">
+                    {{ 'cv_obs_filtro_previas' | translate:'cargar_visita' }} ({{ cantidadPrevias }})
+                </button>
+                <button type="button" (click)="filtro = 'NUEVAS'"
+                    class="px-3 py-1.5 text-sm font-medium rounded-md transition-colors border-0 cursor-pointer"
+                    [ngClass]="filtro === 'NUEVAS'
+                        ? 'bg-card text-default shadow-md'
+                        : 'bg-transparent text-secondary hover:text-default'">
+                    {{ 'cv_obs_filtro_nuevas' | translate:'cargar_visita' }} ({{ cantidadNuevas }})
+                </button>
+            </div>
+
+            <button mat-flat-button color="primary" type="button" class="w-full sm:w-auto !px-5" [disabled]="loading"
+                (click)="agregar.emit()">
+                <span class="inline-flex items-center justify-center gap-2.5 text-base">
+                    <mat-icon class="icon-size-5" svgIcon="heroicons_outline:plus"></mat-icon>
+                    <span>{{ 'cv_obs_agregar_btn' | translate:'cargar_visita' }}</span>
+                </span>
+            </button>
+        </div>
+    </div>
+
+    <div *ngIf="loading" class="flex flex-col items-center justify-center py-12 gap-3">
+        <mat-spinner diameter="32"></mat-spinner>
+        <span class="text-base text-secondary">{{ 'cv_obs_cargando' | translate:'cargar_visita' }}</span>
+    </div>
+
+    <div *ngIf="!loading && observacionesFiltradas.length === 0" class="text-center py-12 px-4 text-secondary">
+        <mat-icon class="icon-size-12 opacity-50 mb-3" svgIcon="heroicons_outline:clipboard-document-list"></mat-icon>
+        <p class="m-0 text-base font-medium text-default">{{ 'cv_obs_vacio_titulo' | translate:'cargar_visita' }}</p>
+        <p class="m-0 mt-1 text-md text-secondary">{{ 'cv_obs_vacio_subtitulo' | translate:'cargar_visita' }}</p>
+    </div>
+
+    <div *ngIf="!loading && observacionesFiltradas.length > 0" class="divide-y">
+        <div *ngFor="let obs of observacionesFiltradas" class="p-4 sm:px-5 hover:bg-hover transition-colors">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div class="space-y-2.5 min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-semibold border"
+                            [ngClass]="obs.esNueva
+                                ? 'bg-primary-500/10 text-primary-700 dark:text-primary-300 border-primary-500/30'
+                                : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/30'">
+                            {{ (obs.esNueva ? 'cv_obs_badge_nueva' : 'cv_obs_badge_previa') | translate:'cargar_visita'
+                            }}
+                        </span>
+
+                        <span
+                            class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-sm font-medium border"
+                            [ngClass]="getPrioridadClass(obs.prioridad)">
+                            <span class="w-1.5 h-1.5 rounded-full"
+                                [ngClass]="getPrioridadDotClass(obs.prioridad)"></span>
+                            <span>{{ 'cv_obs_badge_prioridad' | translate:'cargar_visita' }} {{
+                                getPrioridadLabel(obs.prioridad) }}</span>
+                        </span>
+
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium border"
+                            [ngClass]="getEstadoClass(obs.estado)">
+                            {{ getEstadoLabel(obs.estado) }}
+                        </span>
+
+                        <span *ngIf="obs.modificada"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-sm font-medium border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300">
+                            <mat-icon class="icon-size-4" svgIcon="heroicons_outline:arrow-path"></mat-icon>
+                            <span>{{ 'cv_obs_badge_actualizada' | translate:'cargar_visita' }}</span>
+                        </span>
+                    </div>
+
+                    <div *ngIf="obs.codigo || (!obs.esNueva && obs.fechaCreacion)"
+                        class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-secondary">
+                        <span *ngIf="obs.codigo" class="font-mono font-medium">
+                            {{ obs.codigo }}
+                        </span>
+                        <span *ngIf="obs.codigo && !obs.esNueva && obs.fechaCreacion">·</span>
+                        <span *ngIf="!obs.esNueva && obs.fechaCreacion" class="inline-flex items-center gap-1.5">
+                            <mat-icon class="icon-size-4 shrink-0 text-secondary"
+                                svgIcon="heroicons_outline:calendar"></mat-icon>
+                            <span>{{ obs.fechaCreacion | date:'dd/MM/yyyy' }}</span>
+                        </span>
+                    </div>
+                    
+                    <p class="text-base text-default m-0 leading-relaxed">
+                        {{ obs.texto }}
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary">
+                        <mat-icon class="icon-size-4 shrink-0 text-secondary"
+                            svgIcon="heroicons_outline:squares-2x2"></mat-icon>
+                        <span>{{ obs.piso.nombre }}</span>
+                        <span>·</span>
+                        <span>{{ obs.rubroSector.nombre }}</span>
+                        <span>·</span>
+                        <span>{{ obs.local.nombre }}</span>
+                    </div>
+
+                    <div *ngIf="obs.comentario" class="rounded-lg bg-default border px-3.5 py-2.5 text-md text-default">
+                        <span class="font-semibold text-secondary">{{ 'cv_obs_comentario_label' |
+                            translate:'cargar_visita' }}</span> {{ obs.comentario }}
+                    </div>
+
+                    <div *ngIf="obs.imagenes && obs.imagenes.length > 0" class="flex flex-wrap gap-2.5 pt-1">
+                        <button *ngFor="let img of obs.imagenes; let idx = index" type="button"
+                            (click)="abrirLightbox(obs.imagenes, idx)"
+                            class="w-16 h-16 rounded-xl overflow-hidden border p-0 bg-default cursor-pointer hover:ring-2 hover:ring-primary-500 transition-all"
+                            [matTooltip]="'cv_obs_ver_foto_tooltip' | translate:'cargar_visita'">
+                            <img [src]="img.dataUrl" [alt]="img.nombre" class="w-full h-full object-cover" />
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 pt-1 sm:pt-0">
+                    <button *ngIf="!obs.esNueva" mat-stroked-button color="primary" type="button"
+                        class="w-full sm:w-auto !px-4" (click)="editarPrevia.emit(obs)">
+                        <span class="inline-flex items-center justify-center gap-2 text-md">
+                            <mat-icon class="icon-size-4" svgIcon="heroicons_outline:pencil-square"></mat-icon>
+                            <span>{{ 'cv_obs_btn_estado_comentario' | translate:'cargar_visita' }}</span>
+                        </span>
+                    </button>
+
+                    <ng-container *ngIf="obs.esNueva">
+                        <button mat-stroked-button color="primary" type="button" class="!px-3.5"
+                            (click)="editarNueva.emit(obs)">
+                            <span class="inline-flex items-center justify-center gap-2 text-md">
+                                <mat-icon class="icon-size-4" svgIcon="heroicons_outline:pencil-square"></mat-icon>
+                                <span>{{ 'cv_editar' | translate:'cargar_visita' }}</span>
+                            </span>
+                        </button>
+
+                        <button mat-icon-button color="warn" type="button"
+                            [matTooltip]="'cv_obs_eliminar_tooltip' | translate:'cargar_visita'"
+                            (click)="eliminarNueva.emit(obs)">
+                            <mat-icon class="icon-size-5" svgIcon="heroicons_outline:trash"></mat-icon>
+                        </button>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

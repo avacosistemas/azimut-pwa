@@ -1,0 +1,195 @@
+<div class="flex flex-col w-full h-[100dvh] sm:h-[92vh] sm:max-h-[92vh] bg-zinc-950 text-white select-none">
+    <div class="flex items-center justify-between px-3 sm:px-5 py-2.5 border-b border-white/10 bg-zinc-900 gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <mat-icon class="icon-size-5 text-primary-500 shrink-0" svgIcon="heroicons_outline:pencil-square"></mat-icon>
+            <h2 class="text-base sm:text-lg font-semibold m-0 truncate">{{ 'cv_editor_titulo' | translate:'cargar_visita' }}</h2>
+        </div>
+
+        <div class="flex items-center gap-1 shrink-0">
+            <button
+                mat-icon-button
+                type="button"
+                [disabled]="!canUndo && !cropRect"
+                (click)="deshacer()"
+                [matTooltip]="'cv_editor_deshacer' | translate:'cargar_visita'"
+                class="text-white">
+                <mat-icon class="icon-size-5" svgIcon="heroicons_outline:arrow-uturn-left"></mat-icon>
+            </button>
+            <button
+                mat-icon-button
+                type="button"
+                [disabled]="!canUndo"
+                (click)="restablecer()"
+                [matTooltip]="'cv_editor_restablecer_tooltip' | translate:'cargar_visita'"
+                class="text-white">
+                <mat-icon class="icon-size-5" svgIcon="heroicons_outline:arrow-path"></mat-icon>
+            </button>
+            <button mat-icon-button type="button" (click)="cancelar()" [attr.aria-label]="'cv_cerrar' | translate:'cargar_visita'" class="text-white">
+                <mat-icon class="icon-size-5" svgIcon="heroicons_outline:x-mark"></mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-between gap-2 px-3 sm:px-5 py-2 border-b border-white/10 bg-zinc-900/80 overflow-x-auto">
+        <div class="flex items-center gap-2">
+            <button
+                type="button"
+                [matMenuTriggerFor]="toolMenu"
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border bg-primary-500 text-white border-primary-500 cursor-pointer shrink-0">
+                <mat-icon class="icon-size-4" [svgIcon]="activeToolIcon"></mat-icon>
+                <span>{{ activeToolLabelKey | translate:'cargar_visita' }}</span>
+                <mat-icon class="icon-size-4 opacity-80" svgIcon="heroicons_outline:chevron-down"></mat-icon>
+            </button>
+
+            <mat-menu #toolMenu="matMenu">
+                <button mat-menu-item type="button" (click)="setTool('draw')">
+                    <mat-icon class="icon-size-5 mr-2" svgIcon="heroicons_outline:pencil"></mat-icon>
+                    <span>{{ 'cv_editor_tool_trazo_libre' | translate:'cargar_visita' }}</span>
+                </button>
+                <button mat-menu-item type="button" (click)="setTool('circle')">
+                    <mat-icon class="icon-size-5 mr-2" svgIcon="heroicons_outline:stop-circle"></mat-icon>
+                    <span>{{ 'cv_editor_tool_circulo_ovalo' | translate:'cargar_visita' }}</span>
+                </button>
+                <button mat-menu-item type="button" (click)="setTool('arrow')">
+                    <mat-icon class="icon-size-5 mr-2" svgIcon="heroicons_outline:arrow-up-right"></mat-icon>
+                    <span>{{ 'cv_editor_tool_flecha' | translate:'cargar_visita' }}</span>
+                </button>
+                <button mat-menu-item type="button" (click)="setTool('crop')">
+                    <mat-icon class="icon-size-5 mr-2" svgIcon="heroicons_outline:scissors"></mat-icon>
+                    <span>{{ 'cv_editor_tool_recortar' | translate:'cargar_visita' }}</span>
+                </button>
+            </mat-menu>
+
+            <button
+                *ngIf="activeTool !== 'crop'"
+                type="button"
+                [matMenuTriggerFor]="styleMenu"
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border bg-zinc-800 text-zinc-100 border-white/15 hover:bg-zinc-700 cursor-pointer shrink-0">
+                <span
+                    class="w-3.5 h-3.5 rounded-full border border-white/60 shrink-0"
+                    [style.backgroundColor]="selectedColor">
+                </span>
+                <span>{{ strokeLabelKey | translate:'cargar_visita' }}</span>
+                <mat-icon class="icon-size-4 opacity-80" svgIcon="heroicons_outline:chevron-down"></mat-icon>
+            </button>
+
+            <mat-menu #styleMenu="matMenu">
+                <div class="px-4 py-3 space-y-3 min-w-[220px]" (click)="$event.stopPropagation()">
+                    <div class="space-y-1.5">
+                        <span class="block text-sm font-medium text-secondary">{{ 'cv_editor_color_label' | translate:'cargar_visita' }}</span>
+                        <div class="flex items-center gap-2">
+                            <button
+                                *ngFor="let c of colores"
+                                type="button"
+                                (click)="selectedColor = c.hex"
+                                [matTooltip]="c.labelKey | translate:'cargar_visita'"
+                                class="w-7 h-7 rounded-full border-2 cursor-pointer transition-transform"
+                                [style.backgroundColor]="c.hex"
+                                [ngClass]="selectedColor === c.hex ? 'border-primary-500 scale-110 ring-2 ring-primary-500/40' : 'border-gray-300 dark:border-gray-600'">
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5 pt-2 border-t">
+                        <span class="block text-sm font-medium text-secondary">{{ 'cv_editor_grosor_label' | translate:'cargar_visita' }}</span>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button
+                                type="button"
+                                (click)="strokeScale = 'thin'"
+                                class="px-2.5 py-1.5 rounded-lg text-sm font-medium border cursor-pointer"
+                                [ngClass]="strokeScale === 'thin' ? 'bg-primary-500 text-white border-primary-500' : 'bg-default text-default'">
+                                {{ 'cv_editor_grosor_fino' | translate:'cargar_visita' }}
+                            </button>
+                            <button
+                                type="button"
+                                (click)="strokeScale = 'medium'"
+                                class="px-2.5 py-1.5 rounded-lg text-sm font-medium border cursor-pointer"
+                                [ngClass]="strokeScale === 'medium' ? 'bg-primary-500 text-white border-primary-500' : 'bg-default text-default'">
+                                {{ 'cv_editor_grosor_medio' | translate:'cargar_visita' }}
+                            </button>
+                            <button
+                                type="button"
+                                (click)="strokeScale = 'thick'"
+                                class="px-2.5 py-1.5 rounded-lg text-sm font-medium border cursor-pointer"
+                                [ngClass]="strokeScale === 'thick' ? 'bg-primary-500 text-white border-primary-500' : 'bg-default text-default'">
+                                {{ 'cv_editor_grosor_grueso' | translate:'cargar_visita' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </mat-menu>
+
+            <button
+                type="button"
+                [matMenuTriggerFor]="rotateMenu"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border bg-zinc-800 text-zinc-100 border-white/15 hover:bg-zinc-700 cursor-pointer shrink-0">
+                <mat-icon class="icon-size-4" svgIcon="heroicons_outline:arrow-path"></mat-icon>
+                <span class="hidden sm:inline">{{ 'cv_editor_girar' | translate:'cargar_visita' }}</span>
+                <mat-icon class="icon-size-4 opacity-80" svgIcon="heroicons_outline:chevron-down"></mat-icon>
+            </button>
+
+            <mat-menu #rotateMenu="matMenu">
+                <button mat-menu-item type="button" (click)="rotar(-90)">
+                    <mat-icon class="icon-size-5 mr-2 -scale-x-100" svgIcon="heroicons_outline:arrow-path"></mat-icon>
+                    <span>{{ 'cv_editor_girar_izq' | translate:'cargar_visita' }}</span>
+                </button>
+                <button mat-menu-item type="button" (click)="rotar(90)">
+                    <mat-icon class="icon-size-5 mr-2" svgIcon="heroicons_outline:arrow-path"></mat-icon>
+                    <span>{{ 'cv_editor_girar_der' | translate:'cargar_visita' }}</span>
+                </button>
+            </mat-menu>
+        </div>
+
+        <div *ngIf="activeTool === 'crop'" class="flex items-center gap-2 shrink-0">
+            <span *ngIf="!cropRect" class="text-sm text-zinc-300 hidden sm:inline">
+                {{ 'cv_editor_hint_recortar' | translate:'cargar_visita' }}
+            </span>
+            <ng-container *ngIf="cropRect">
+                <button
+                    type="button"
+                    (click)="cancelarRecorte()"
+                    class="px-3 py-1.5 rounded-lg text-sm font-medium border border-white/25 bg-transparent text-white cursor-pointer">
+                    {{ 'cv_cancelar' | translate:'cargar_visita' }}
+                </button>
+                <button
+                    type="button"
+                    (click)="aplicarRecorte()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-primary-500 bg-primary-500 text-white cursor-pointer">
+                    <mat-icon class="icon-size-4" svgIcon="heroicons_outline:check"></mat-icon>
+                    <span>{{ 'cv_aplicar' | translate:'cargar_visita' }}</span>
+                </button>
+            </ng-container>
+        </div>
+    </div>
+
+    <div class="flex-1 overflow-hidden flex items-center justify-center p-2 sm:p-4 bg-black">
+        <canvas
+            #editorCanvas
+            (pointerdown)="onPointerDown($event)"
+            (pointermove)="onPointerMove($event)"
+            (pointerup)="onPointerUp($event)"
+            (pointercancel)="onPointerUp($event)"
+            class="max-w-full max-h-full object-contain rounded-lg shadow-lg"
+            style="touch-action: none; cursor: crosshair;">
+        </canvas>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 px-4 sm:px-5 py-3 border-t border-white/10 bg-zinc-900">
+        <button mat-stroked-button type="button" [disabled]="guardando" (click)="cancelar()" class="!text-zinc-300">
+            {{ 'cv_cancelar' | translate:'cargar_visita' }}
+        </button>
+        <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            class="!px-5"
+            [disabled]="guardando"
+            (click)="guardar()">
+            <span class="inline-flex items-center gap-2.5 text-base">
+                <mat-spinner *ngIf="guardando" diameter="18"></mat-spinner>
+                <mat-icon *ngIf="!guardando" class="icon-size-5" svgIcon="heroicons_outline:check"></mat-icon>
+                <span>{{ (guardando ? 'cv_guardando' : 'cv_editor_guardar_foto') | translate:'cargar_visita' }}</span>
+            </span>
+        </button>
+    </div>
+</div>

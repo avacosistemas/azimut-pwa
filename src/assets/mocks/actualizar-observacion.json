@@ -1,0 +1,8 @@
+{
+    "status": "200",
+    "ok": true,
+    "message": "Observación actualizada correctamente.",
+    "data": {
+        "updated": true
+    }
+}

@@ -1,0 +1,72 @@
+<div class="flex flex-col w-full h-[100dvh] sm:h-auto sm:max-h-[90vh] bg-zinc-950 text-white">
+    <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-zinc-900">
+        <div class="flex items-center gap-3">
+            <mat-icon class="icon-size-5 text-primary-500" svgIcon="heroicons_outline:camera"></mat-icon>
+            <h2 class="text-lg font-semibold m-0">{{ 'cv_camara_titulo' | translate:'cargar_visita' }}</h2>
+        </div>
+        <button mat-icon-button type="button" (click)="cancelar()" [attr.aria-label]="'cv_cerrar' | translate:'cargar_visita'" class="text-white">
+            <mat-icon class="icon-size-5" svgIcon="heroicons_outline:x-mark"></mat-icon>
+        </button>
+    </div>
+
+    <div class="relative flex-1 min-h-[320px] sm:min-h-[420px] flex items-center justify-center bg-black overflow-hidden">
+        <div *ngIf="iniciando" class="flex flex-col items-center gap-3 p-6 text-center">
+            <mat-spinner diameter="36"></mat-spinner>
+            <span class="text-md text-zinc-300">{{ 'cv_camara_solicitando_permiso' | translate:'cargar_visita' }}</span>
+        </div>
+
+        <div *ngIf="errorPermiso" class="flex flex-col items-center gap-3 p-6 text-center max-w-sm">
+            <mat-icon class="icon-size-12 text-amber-400" svgIcon="heroicons_outline:exclamation-triangle"></mat-icon>
+            <p class="text-base font-medium m-0">{{ errorPermiso }}</p>
+            <p class="text-sm text-zinc-400 m-0">
+                {{ 'cv_camara_ayuda_permiso' | translate:'cargar_visita' }}
+            </p>
+            <button mat-stroked-button type="button" (click)="usarFallbackNativo()" class="!mt-2 !border-white/30 !text-white">
+                <span class="inline-flex items-center gap-2 text-base">
+                    <mat-icon class="icon-size-5" svgIcon="heroicons_outline:device-phone-mobile"></mat-icon>
+                    <span>{{ 'cv_camara_abrir_nativa' | translate:'cargar_visita' }}</span>
+                </span>
+            </button>
+        </div>
+
+        <video
+            #videoEl
+            [class.hidden]="iniciando || !!errorPermiso"
+            autoplay
+            playsinline
+            muted
+            class="w-full h-full max-h-[65vh] object-contain">
+        </video>
+    </div>
+
+    <div class="flex items-center justify-between gap-3 px-5 py-4 border-t border-white/10 bg-zinc-900">
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="iniciando || !!errorPermiso"
+            (click)="cambiarCamara()"
+            class="!border-white/25 !text-white">
+            <span class="inline-flex items-center gap-2 text-md">
+                <mat-icon class="icon-size-5" svgIcon="heroicons_outline:arrow-path"></mat-icon>
+                <span class="hidden sm:inline">{{ 'cv_camara_cambiar' | translate:'cargar_visita' }}</span>
+            </span>
+        </button>
+
+        <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            class="!h-12 !px-6 !rounded-full"
+            [disabled]="iniciando || !!errorPermiso"
+            (click)="capturar()">
+            <span class="inline-flex items-center gap-2.5 text-base font-semibold">
+                <mat-icon class="icon-size-5" svgIcon="heroicons_outline:camera"></mat-icon>
+                <span>{{ 'cv_camara_capturar' | translate:'cargar_visita' }}</span>
+            </span>
+        </button>
+
+        <button mat-stroked-button type="button" (click)="cancelar()" class="!text-zinc-300">
+            {{ 'cv_cancelar' | translate:'cargar_visita' }}
+        </button>
+    </div>
+</div>

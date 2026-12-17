@@ -1,6 +1,11 @@
 import { CrudModuleDefinition, CrudDef } from '@avacosistemas/core';
 
-export const CRUD_MODULES: CrudModuleDefinition[] = [];
+export const CRUD_MODULES: CrudModuleDefinition[] = [
+    {
+        path: 'cargar-visita',
+        loader: () => import('app/resources/cargar_visita/cargar_visita.def')
+    },
+];
 
 export function loadAllCrudDefs(): Promise<any[]> {
   return Promise.all(CRUD_MODULES.map(m => m.loader().then((mod: any) => {

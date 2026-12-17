@@ -1,0 +1,34 @@
+{
+    "status": "200",
+    "ok": true,
+    "data": {
+        "pisos": [
+            { "id": 1, "nombre": "Planta Baja" },
+            { "id": 2, "nombre": "Piso 1" },
+            { "id": 3, "nombre": "Piso 2" },
+            { "id": 4, "nombre": "Piso 3" },
+            { "id": 5, "nombre": "Piso 4" },
+            { "id": 6, "nombre": "Subsuelo" },
+            { "id": 7, "nombre": "Azotea / Terraza" }
+        ],
+        "rubrosSectores": [
+            { "id": 1, "nombre": "Albañilería / Revoques" },
+            { "id": 2, "nombre": "Instalación Eléctrica" },
+            { "id": 3, "nombre": "Instalación Sanitaria" },
+            { "id": 4, "nombre": "Carpintería / Aberturas" },
+            { "id": 5, "nombre": "Seguridad e Higiene" },
+            { "id": 6, "nombre": "Pintura y Terminaciones" },
+            { "id": 7, "nombre": "Estructura / Hormigón" }
+        ],
+        "locales": [
+            { "id": 1, "nombre": "Hall de Acceso" },
+            { "id": 2, "nombre": "Estar - Comedor" },
+            { "id": 3, "nombre": "Balcón" },
+            { "id": 4, "nombre": "Cocina" },
+            { "id": 5, "nombre": "Pasillo Común" },
+            { "id": 6, "nombre": "Nave Principal" },
+            { "id": 7, "nombre": "Baño Principal" },
+            { "id": 8, "nombre": "Sala de Máquinas" }
+        ]
+    }
+}

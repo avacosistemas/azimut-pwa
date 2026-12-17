@@ -1,0 +1,8 @@
+{
+    "status": "200",
+    "ok": true,
+    "message": "Visita finalizada y sincronizada correctamente.",
+    "data": {
+        "finalizada": true
+    }
+}

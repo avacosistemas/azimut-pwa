@@ -1,0 +1,54 @@
+<app-obra-search-panel
+    *ngIf="!visitaActiva"
+    [clientes]="clientesDisponibles"
+    [(selectedCliente)]="selectedCliente"
+    [(orderBy)]="orderBy"
+    [(searchQuery)]="filtroObra"
+    [(viewMode)]="viewMode"
+    [totalResultados]="obrasFiltradas.length"
+    (clearSearch)="limpiarFiltrosObra()">
+</app-obra-search-panel>
+
+<div class="w-full max-w-7xl mx-auto p-4 sm:p-6 flex flex-col gap-6">
+
+    <app-obra-list
+        *ngIf="!visitaActiva"
+        class="block"
+        [obras]="obrasFiltradas"
+        [viewMode]="viewMode"
+        [obraSeleccionadaId]="obraSeleccionadaId"
+        [loading]="cargandoObras"
+        (selectObra)="seleccionarObra($event)">
+    </app-obra-list>
+
+    <ng-container *ngIf="visitaActiva">
+        <app-visita-header
+            class="block"
+            [visita]="visitaActiva"
+            [disabled]="cargandoDatosVisita"
+            [finalizando]="finalizandoVisita"
+            (finalizar)="finalizarVisita()">
+        </app-visita-header>
+
+        <app-visita-cabecera-card
+            class="block"
+            [condicionesClimaticas]="visitaActiva.condicionesClimaticas"
+            [observacionesGenerales]="visitaActiva.observacionesGenerales"
+            [guardandoClima]="guardandoClima"
+            [guardandoObsGeneral]="guardandoObsGeneral"
+            (guardarClima)="guardarClima($event)"
+            (editarObsGeneral)="abrirModalObservacionGeneral()">
+        </app-visita-cabecera-card>
+
+        <app-observaciones-list
+            class="block"
+            [observaciones]="observaciones"
+            [loading]="cargandoDatosVisita"
+            [ultimaUbicacionTexto]="ultimaUbicacionTexto"
+            (agregar)="abrirAgregarObservacion()"
+            (editarPrevia)="abrirEditarObservacionPrevia($event)"
+            (editarNueva)="abrirEditarObservacionNueva($event)"
+            (eliminarNueva)="eliminarObservacionNueva($event)">
+        </app-observaciones-list>
+    </ng-container>
+</div>

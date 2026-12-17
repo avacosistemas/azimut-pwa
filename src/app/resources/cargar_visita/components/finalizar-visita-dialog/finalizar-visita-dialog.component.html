@@ -1,0 +1,52 @@
+<div class="flex flex-col bg-dialog text-default">
+    <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b">
+        <div class="flex items-center gap-3">
+            <mat-icon class="icon-size-6 text-primary-500 shrink-0" svgIcon="heroicons_outline:check-circle"></mat-icon>
+            <h2 class="text-lg font-semibold text-default m-0">{{ 'cv_finalizar_dialog_titulo' | translate:'cargar_visita' }}</h2>
+        </div>
+        <button mat-icon-button type="button" (click)="cancelar()" [attr.aria-label]="'cv_cerrar' | translate:'cargar_visita'">
+            <mat-icon class="icon-size-5" svgIcon="heroicons_outline:x-mark"></mat-icon>
+        </button>
+    </div>
+
+    <div class="px-5 sm:px-6 py-5 space-y-4">
+        <p class="text-base text-secondary m-0">
+            {{ 'cv_finalizar_dialog_descripcion_prefijo' | translate:'cargar_visita' }}
+            <strong class="text-default">{{ data.obraNombre }}</strong>.
+        </p>
+
+        <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl border bg-default p-3.5 text-center">
+                <div class="text-2xl font-bold text-primary-500">{{ data.cantidadNuevas }}</div>
+                <div class="text-sm text-secondary mt-0.5">{{ 'cv_finalizar_dialog_nuevas' | translate:'cargar_visita' }}</div>
+            </div>
+            <div class="rounded-xl border bg-default p-3.5 text-center">
+                <div class="text-2xl font-bold text-sky-600 dark:text-sky-400">{{ data.cantidadActualizadas }}</div>
+                <div class="text-sm text-secondary mt-0.5">{{ 'cv_finalizar_dialog_actualizadas' | translate:'cargar_visita' }}</div>
+            </div>
+        </div>
+
+        <div *ngIf="data.puedeConsultarEnvioInforme" class="space-y-2">
+            <fwk-alert type="info" appearance="soft" [showIcon]="true">
+                <div class="flex flex-col gap-1.5">
+                    <mat-slide-toggle [(ngModel)]="enviarInforme" color="primary">
+                        <span class="font-medium text-base">{{ 'cv_finalizar_dialog_enviar_informe' | translate:'cargar_visita' }}</span>
+                    </mat-slide-toggle>
+                    <span class="text-sm opacity-80">
+                        {{ 'cv_finalizar_dialog_enviar_informe_ayuda' | translate:'cargar_visita' }}
+                    </span>
+                </div>
+            </fwk-alert>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 px-5 sm:px-6 py-3.5 border-t bg-default">
+        <button mat-stroked-button type="button" (click)="cancelar()">{{ 'cv_cancelar' | translate:'cargar_visita' }}</button>
+        <button mat-flat-button color="primary" type="button" class="!px-5" (click)="confirmar()">
+            <span class="inline-flex items-center gap-2.5 text-base">
+                <mat-icon class="icon-size-5" svgIcon="heroicons_outline:cloud-arrow-up"></mat-icon>
+                <span>{{ 'cv_finalizar_dialog_confirmar' | translate:'cargar_visita' }}</span>
+            </span>
+        </button>
+    </div>
+</div>

@@ -1,0 +1,60 @@
+<div class="flex flex-col max-h-[90vh] bg-dialog text-default">
+    <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b">
+        <div class="flex items-center gap-3">
+            <mat-icon
+                class="icon-size-6 text-primary-500 shrink-0"
+                [svgIcon]="esEdicion ? 'heroicons_outline:pencil-square' : 'heroicons_outline:plus-circle'">
+            </mat-icon>
+            <h2 class="text-lg font-semibold text-default m-0">
+                {{ (esEdicion ? 'cv_obs_dialog_editar_titulo' : 'cv_obs_dialog_agregar_titulo') | translate:'cargar_visita' }}
+            </h2>
+        </div>
+        <button mat-icon-button type="button" (click)="cancelar()" [attr.aria-label]="'cv_cerrar' | translate:'cargar_visita'">
+            <mat-icon class="icon-size-5" svgIcon="heroicons_outline:x-mark"></mat-icon>
+        </button>
+    </div>
+
+    <div class="overflow-y-auto px-5 sm:px-6 py-5 flex flex-col gap-6">
+        <fwk-alert *ngIf="tieneUbicacionPrecargada" type="info" appearance="soft" [showIcon]="true">
+            <div class="space-y-1">
+                <div *ngIf="ultimaUbicacionTexto">
+                    <span>{{ 'cv_obs_ultimo_sector' | translate:'cargar_visita' }} </span>
+                    <strong>{{ ultimaUbicacionTexto }}</strong>
+                </div>
+                <div>{{ 'cv_obs_dialog_ubicacion_precargada' | translate:'cargar_visita' }}</div>
+            </div>
+        </fwk-alert>
+
+        <div class="pt-2">
+            <fwk-dynamic-form-component
+                [parentForm]="parentForm"
+                [fields]="fields"
+                [entity]="entity"
+                [isEdit]="true">
+            </fwk-dynamic-form-component>
+        </div>
+
+        <app-foto-manager
+            class="block pt-1"
+            [label]="'cv_obs_dialog_fotos_label' | translate:'cargar_visita'"
+            [(imagenes)]="imagenes"
+            (procesandoChange)="procesandoImagenes = $event">
+        </app-foto-manager>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 px-5 sm:px-6 py-3.5 border-t bg-default">
+        <button mat-stroked-button type="button" (click)="cancelar()">{{ 'cv_cancelar' | translate:'cargar_visita' }}</button>
+        <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            class="!px-5"
+            (click)="guardar()"
+            [disabled]="procesandoImagenes">
+            <span class="inline-flex items-center gap-2.5 text-base">
+                <mat-icon class="icon-size-5" svgIcon="heroicons_outline:check"></mat-icon>
+                <span>{{ (esEdicion ? 'cv_guardar_cambios' : 'cv_guardar_nueva_observacion') | translate:'cargar_visita' }}</span>
+            </span>
+        </button>
+    </div>
+</div>

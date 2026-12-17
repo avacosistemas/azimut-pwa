@@ -1,0 +1,8 @@
+{
+    "status": "200",
+    "ok": true,
+    "message": "Observación guardada correctamente.",
+    "data": {
+        "saved": true
+    }
+}

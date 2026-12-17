@@ -1,0 +1,14 @@
+{
+    "status": "200",
+    "ok": true,
+    "data": {
+        "id": 1054,
+        "numero": 18,
+        "inicioVisita": true,
+        "estado": "EN_CURSO",
+        "fecha": "2026-12-15",
+        "horaInicio": "15:45",
+        "condicionesClimaticas": "",
+        "observacionesGenerales": ""
+    }
+}

@@ -1,0 +1,38 @@
+<div class="rounded-2xl border ring-1 ring-primary-500/30 bg-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="space-y-1.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full text-sm font-semibold border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                {{ 'cv_visita_en_curso' | translate:'cargar_visita' }}
+            </span>
+            <span class="text-sm font-medium text-secondary">
+                {{ visita.obra.codigo }}
+                <!-- <ng-container *ngIf="visita.numero"> · {{ 'cv_visita_numero_prefijo' | translate:'cargar_visita' }}{{ visita.numero }}</ng-container> -->
+                <ng-container *ngIf="visita.horaInicio"> · {{ 'cv_visita_inicio_prefijo' | translate:'cargar_visita' }} {{ visita.horaInicio }}</ng-container>
+            </span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-default m-0 truncate">
+            {{ visita.obra.nombre }}
+        </h2>
+        <p class="text-md text-secondary m-0">
+            {{ visita.obra.clienteNombre }}
+            <ng-container *ngIf="visita.obra.direccion"> · {{ visita.obra.direccion }}</ng-container>
+        </p>
+    </div>
+
+    <div class="flex items-center shrink-0">
+        <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            class="w-full sm:w-auto !px-5"
+            [disabled]="disabled || finalizando"
+            (click)="finalizar.emit()">
+            <span class="inline-flex items-center justify-center gap-2.5 text-base">
+                <mat-spinner *ngIf="finalizando" diameter="18"></mat-spinner>
+                <mat-icon *ngIf="!finalizando" class="icon-size-5" svgIcon="heroicons_outline:check-circle"></mat-icon>
+                <span>{{ (finalizando ? 'cv_visita_finalizando' : 'cv_visita_finalizar') | translate:'cargar_visita' }}</span>
+            </span>
+        </button>
+    </div>
+</div>

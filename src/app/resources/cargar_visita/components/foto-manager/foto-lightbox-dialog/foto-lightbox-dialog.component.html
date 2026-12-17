@@ -1,0 +1,106 @@
+<div class="flex flex-col w-full h-[100dvh] sm:h-[90vh] sm:max-h-[90vh] bg-zinc-950 text-white select-none">
+    <div class="flex items-center justify-between px-3 sm:px-5 py-2.5 border-b border-white/10 bg-zinc-900/90 gap-2">
+        <span class="px-2.5 py-0.5 rounded-full text-sm font-semibold bg-white/10 text-white shrink-0">
+            {{ currentIndex + 1 }} / {{ data.imagenes.length }}
+        </span>
+
+        <div class="flex items-center gap-1 shrink-0">
+            <button mat-icon-button type="button" (click)="zoomOut()" [disabled]="zoom <= 1" [matTooltip]="'cv_lightbox_alejar' | translate:'cargar_visita'" class="text-white">
+                <mat-icon class="icon-size-5" svgIcon="heroicons_outline:magnifying-glass-minus"></mat-icon>
+            </button>
+            <span class="text-sm text-zinc-300 w-12 text-center hidden sm:inline">{{ (zoom * 100) | number:'1.0-0' }}%</span>
+            <button mat-icon-button type="button" (click)="zoomIn()" [disabled]="zoom >= 4" [matTooltip]="'cv_lightbox_acercar' | translate:'cargar_visita'" class="text-white">
+                <mat-icon class="icon-size-5" svgIcon="heroicons_outline:magnifying-glass-plus"></mat-icon>
+            </button>
+            <button *ngIf="zoom > 1" mat-icon-button type="button" (click)="resetZoom()" [matTooltip]="'cv_lightbox_restablecer_zoom' | translate:'cargar_visita'" class="text-white">
+                <mat-icon class="icon-size-5" svgIcon="heroicons_outline:arrows-pointing-in"></mat-icon>
+            </button>
+
+            <button
+                *ngIf="data.allowEdit"
+                mat-button
+                type="button"
+                (click)="onEdit()"
+                class="!ml-1 !border-white/30 !text-white">
+                <span class="inline-flex items-center gap-2 text-sm">
+                    <mat-icon class="icon-size-4" svgIcon="heroicons_outline:pencil-square"></mat-icon>
+                    <span class="hidden sm:inline">{{ 'cv_editar' | translate:'cargar_visita' }}</span>
+                </span>
+            </button>
+
+            <button mat-icon-button type="button" (click)="close()" [attr.aria-label]="'cv_cerrar' | translate:'cargar_visita'" class="text-white ml-1">
+                <mat-icon class="icon-size-5" svgIcon="heroicons_outline:x-mark"></mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <div
+        class="relative flex-1 overflow-hidden flex items-center justify-center p-2 sm:p-4 bg-black"
+        [ngClass]="{
+            'cursor-grab': zoom > 1 && !isMouseDragging,
+            'cursor-grabbing': isMouseDragging
+        }"
+        style="touch-action: none;"
+        (wheel)="onWheel($event)"
+        (mousedown)="onMouseDown($event)"
+        (mousemove)="onMouseMove($event)"
+        (mouseup)="onMouseUp()"
+        (mouseleave)="onMouseUp()"
+        (touchstart)="onTouchStart($event)"
+        (touchmove)="onTouchMove($event)"
+        (touchend)="onTouchEnd($event)"
+        (touchcancel)="onTouchEnd($event)"
+        (dblclick)="toggleDoubleTapZoom()">
+
+        <button
+            *ngIf="data.imagenes.length > 1 && zoom <= 1.05"
+            type="button"
+            (click)="$event.stopPropagation(); prev()"
+            class="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/15 flex items-center justify-center cursor-pointer transition-colors"
+            [attr.aria-label]="'cv_lightbox_anterior' | translate:'cargar_visita'">
+            <mat-icon class="icon-size-5" svgIcon="heroicons_outline:chevron-left"></mat-icon>
+        </button>
+
+        <img
+            [src]="currentImage.dataUrl"
+            [alt]="currentImage.nombre"
+            draggable="false"
+            class="max-w-full max-h-full object-contain rounded-lg will-change-transform"
+            [class.transition-transform]="!isGesturing"
+            [class.duration-150]="!isGesturing"
+            [style.transform]="'translate3d(' + panX + 'px, ' + panY + 'px, 0) scale(' + zoom + ')'"
+            [style.transformOrigin]="'center center'" />
+
+        <button
+            *ngIf="data.imagenes.length > 1 && zoom <= 1.05"
+            type="button"
+            (click)="$event.stopPropagation(); next()"
+            class="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/15 flex items-center justify-center cursor-pointer transition-colors"
+            [attr.aria-label]="'cv_lightbox_siguiente' | translate:'cargar_visita'">
+            <mat-icon class="icon-size-5" svgIcon="heroicons_outline:chevron-right"></mat-icon>
+        </button>
+
+        <div class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-10 max-w-[92%]">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/65 backdrop-blur-sm border border-white/10 text-sm text-zinc-200 max-w-full">
+                <span class="truncate max-w-[160px] sm:max-w-[260px]">{{ currentImage.nombre }}</span>
+                <span *ngIf="currentImage.width && currentImage.height" class="text-zinc-400 shrink-0">
+                    · {{ currentImage.width }}×{{ currentImage.height }}
+                </span>
+                <span *ngIf="currentImage.sizeBytes" class="text-zinc-400 shrink-0">
+                    · {{ formatSize(currentImage.sizeBytes) }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="data.imagenes.length > 1" class="flex items-center justify-center gap-2 px-4 py-2.5 border-t border-white/10 bg-zinc-900/90 overflow-x-auto">
+        <button
+            *ngFor="let img of data.imagenes; let i = index"
+            type="button"
+            (click)="selectIndex(i)"
+            class="w-12 h-12 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer p-0 bg-transparent transition-all"
+            [ngClass]="i === currentIndex ? 'border-primary-500 scale-105' : 'border-transparent opacity-60 hover:opacity-100'">
+            <img [src]="img.dataUrl" [alt]="img.nombre" class="w-full h-full object-cover" />
+        </button>
+    </div>
+</div>

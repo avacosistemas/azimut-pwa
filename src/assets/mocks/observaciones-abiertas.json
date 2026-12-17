@@ -1,0 +1,62 @@
+{
+    "status": "200",
+    "ok": true,
+    "data": [
+        {
+            "id": 501,
+            "idObra": 1,
+            "codigo": "OBS-001",
+            "texto": "Fisura superficial en revoque grueso de pared norte, requiere sellado antes de aplicar enduido.",
+            "prioridad": "ALTA",
+            "estado": "ABIERTA",
+            "piso": { "id": 3, "nombre": "Piso 2" },
+            "rubroSector": { "id": 1, "nombre": "Albañilería / Revoques" },
+            "local": { "id": 2, "nombre": "Estar - Comedor" },
+            "imagenes": [],
+            "comentario": "",
+            "fechaCreacion": "2026-12-10"
+        },
+        {
+            "id": 502,
+            "idObra": 1,
+            "codigo": "OBS-002",
+            "texto": "Caja de pase eléctrica sin tapa de protección en pasillo de circulación.",
+            "prioridad": "MEDIA",
+            "estado": "EN_CORRECCION",
+            "piso": { "id": 3, "nombre": "Piso 2" },
+            "rubroSector": { "id": 2, "nombre": "Instalación Eléctrica" },
+            "local": { "id": 5, "nombre": "Pasillo Común" },
+            "imagenes": [],
+            "comentario": "Contratista informó reposición para esta semana.",
+            "fechaCreacion": "2026-12-10"
+        },
+        {
+            "id": 503,
+            "idObra": 2,
+            "codigo": "OBS-010",
+            "texto": "Falta señalización de seguridad en acceso de rampa de carga.",
+            "prioridad": "ALTA",
+            "estado": "ABIERTA",
+            "piso": { "id": 1, "nombre": "Planta Baja" },
+            "rubroSector": { "id": 5, "nombre": "Seguridad e Higiene" },
+            "local": { "id": 6, "nombre": "Nave Principal" },
+            "imagenes": [],
+            "comentario": "",
+            "fechaCreacion": "2026-12-08"
+        },
+        {
+            "id": 504,
+            "idObra": 3,
+            "codigo": "OBS-021",
+            "texto": "Desnivel en carpeta cementicia junto al marco de carpintería exterior.",
+            "prioridad": "BAJA",
+            "estado": "ABIERTA",
+            "piso": { "id": 4, "nombre": "Piso 3" },
+            "rubroSector": { "id": 4, "nombre": "Carpintería / Aberturas" },
+            "local": { "id": 3, "nombre": "Balcón" },
+            "imagenes": [],
+            "comentario": "",
+            "fechaCreacion": "2026-12-12"
+        }
+    ]
+}

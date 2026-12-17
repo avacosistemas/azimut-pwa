@@ -55,6 +55,21 @@
     --mdc-tab-indicator-active-indicator-color: var(--fwk-primary) !important;
   }
 
+  /* Slide Toggle (Angular Material 17 no agrega .mat-primary en el host de mat-slide-toggle) */
+  .mat-mdc-slide-toggle:not(.mat-warn) {
+    --mdc-switch-selected-handle-color: var(--fwk-primary) !important;
+    --mdc-switch-selected-hover-handle-color: var(--fwk-primary) !important;
+    --mdc-switch-selected-focus-handle-color: var(--fwk-primary) !important;
+    --mdc-switch-selected-pressed-handle-color: var(--fwk-primary) !important;
+    --mdc-switch-selected-track-color: rgba(var(--fwk-primary-rgb), 0.45) !important;
+    --mdc-switch-selected-hover-track-color: rgba(var(--fwk-primary-rgb), 0.55) !important;
+    --mdc-switch-selected-focus-track-color: rgba(var(--fwk-primary-rgb), 0.55) !important;
+    --mdc-switch-selected-pressed-track-color: rgba(var(--fwk-primary-rgb), 0.55) !important;
+    --mdc-switch-selected-hover-state-layer-color: var(--fwk-primary) !important;
+    --mdc-switch-selected-focus-state-layer-color: var(--fwk-primary) !important;
+    --mdc-switch-selected-pressed-state-layer-color: var(--fwk-primary) !important;
+  }
+
   /* Form Fields al enfocar (etiqueta, borde y cursor) */
   .mat-mdc-form-field.mat-focused {
     --mat-form-field-focus-label-color: var(--fwk-primary) !important;
@@ -68,11 +83,10 @@
     }
   }
 
-  /* Asegura iconos blancos en botones con fondo relleno */
-  .mat-mdc-unelevated-button.mat-primary,
-  .mat-mdc-unelevated-button.mat-accent,
-  .mat-mdc-raised-button.mat-primary,
-  .mat-mdc-raised-button.mat-accent {
+  .mat-mdc-unelevated-button.mat-primary:not(:disabled),
+  .mat-mdc-unelevated-button.mat-accent:not(:disabled),
+  .mat-mdc-raised-button.mat-primary:not(:disabled),
+  .mat-mdc-raised-button.mat-accent:not(:disabled) {
     .mat-icon {
       color: #ffffff !important;
       fill: #ffffff !important;
@@ -120,4 +134,33 @@ user .bg-blue-600,
 .text-blue-600,
 .text-blue-700 {
   color: var(--fwk-primary) !important;
+}
+
+.shadow-xs {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+.dark .shadow-xs {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.25) !important;
+}
+
+/* ------------------------------------------------------------------
+ * Diálogos a pantalla completa en mobile (Lightbox, Editor, Cámara)
+ * ------------------------------------------------------------------ */
+@media (max-width: 599px) {
+  .fullscreen-mobile-dialog {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+
+    .mat-mdc-dialog-container,
+    .mdc-dialog__surface {
+      border-radius: 0 !important;
+      padding: 0 !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+    }
+  }
 }

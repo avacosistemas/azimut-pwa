@@ -1,0 +1,38 @@
+<div class="flex flex-col max-h-[90vh] bg-dialog text-default">
+    <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b">
+        <div class="flex items-center gap-3">
+            <mat-icon class="icon-size-6 text-primary-500 shrink-0" svgIcon="heroicons_outline:document-text"></mat-icon>
+            <h2 class="text-lg font-semibold text-default m-0">
+                {{ (esEdicion ? 'cv_obs_general_dialog_editar' : 'cv_obs_general_dialog_agregar') | translate:'cargar_visita' }}
+            </h2>
+        </div>
+        <button mat-icon-button type="button" (click)="cancelar()" [attr.aria-label]="'cv_cerrar' | translate:'cargar_visita'">
+            <mat-icon class="icon-size-5" svgIcon="heroicons_outline:x-mark"></mat-icon>
+        </button>
+    </div>
+
+    <div class="overflow-y-auto px-5 sm:px-6 py-5">
+        <p class="text-md text-secondary m-0 mb-5">
+            {{ 'cv_obs_general_dialog_ayuda' | translate:'cargar_visita' }}
+        </p>
+
+        <div class="pt-2">
+            <fwk-dynamic-form-component
+                [parentForm]="parentForm"
+                [fields]="fields"
+                [entity]="entity"
+                [isEdit]="true">
+            </fwk-dynamic-form-component>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 px-5 sm:px-6 py-3.5 border-t bg-default">
+        <button mat-stroked-button type="button" (click)="cancelar()">{{ 'cv_cancelar' | translate:'cargar_visita' }}</button>
+        <button mat-flat-button color="primary" type="button" class="!px-5" (click)="guardar()">
+            <span class="inline-flex items-center gap-2.5 text-base">
+                <mat-icon class="icon-size-5" svgIcon="heroicons_outline:check"></mat-icon>
+                <span>{{ 'cv_guardar' | translate:'cargar_visita' }}</span>
+            </span>
+        </button>
+    </div>
+</div>

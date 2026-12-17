@@ -1,0 +1,102 @@
+<mat-expansion-panel
+    class="border-b shadow-none rounded-none bg-card dark:bg-transparent"
+    [expanded]="true">
+
+    <mat-expansion-panel-header class="px-4 sm:px-6">
+        <mat-panel-title class="flex items-center gap-3 min-w-0">
+            <mat-icon class="icon-size-5 text-primary shrink-0" svgIcon="heroicons_outline:magnifying-glass"></mat-icon>
+            <span class="text-base font-semibold text-default truncate">{{ 'cv_search_titulo' | translate:'cargar_visita' }}</span>
+            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-hover text-secondary">
+                {{ totalResultados }}
+            </span>
+        </mat-panel-title>
+
+        <mat-panel-description class="flex items-center justify-end mr-2">
+            <div class="flex items-center gap-2" (click)="$event.stopPropagation()">
+                <div class="flex items-center bg-default p-1 rounded-lg border">
+                    <button
+                        type="button"
+                        (click)="toggleViewMode('cards')"
+                        [ngClass]="viewMode === 'cards'
+                            ? 'bg-card text-primary shadow-md'
+                            : 'text-secondary hover:text-default'"
+                        class="p-1.5 rounded-md transition-colors border-0 cursor-pointer flex items-center justify-center"
+                        [matTooltip]="'cv_search_vista_tarjetas' | translate:'cargar_visita'">
+                        <mat-icon svgIcon="heroicons_outline:squares-2x2" class="icon-size-4"></mat-icon>
+                    </button>
+                    <button
+                        type="button"
+                        (click)="toggleViewMode('list')"
+                        [ngClass]="viewMode === 'list'
+                            ? 'bg-card text-primary shadow-md'
+                            : 'text-secondary hover:text-default'"
+                        class="p-1.5 rounded-md transition-colors border-0 cursor-pointer flex items-center justify-center"
+                        [matTooltip]="'cv_search_vista_lista' | translate:'cargar_visita'">
+                        <mat-icon svgIcon="heroicons_outline:bars-3" class="icon-size-4"></mat-icon>
+                    </button>
+                </div>
+            </div>
+        </mat-panel-description>
+    </mat-expansion-panel-header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-3 pb-2">
+        <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+            <mat-label>{{ 'cv_search_busqueda_rapida' | translate:'cargar_visita' }}</mat-label>
+            <input
+                matInput
+                [placeholder]="'cv_search_busqueda_placeholder' | translate:'cargar_visita'"
+                [ngModel]="searchQuery"
+                (ngModelChange)="onQueryInput($event)" />
+            <button
+                *ngIf="searchQuery"
+                matSuffix
+                mat-icon-button
+                type="button"
+                [attr.aria-label]="'cv_search_limpiar_busqueda' | translate:'cargar_visita'"
+                (click)="onQueryInput('')">
+                <mat-icon class="icon-size-4" svgIcon="heroicons_outline:x-mark"></mat-icon>
+            </button>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+            <mat-label>{{ 'cv_search_cliente' | translate:'cargar_visita' }}</mat-label>
+            <mat-select [ngModel]="selectedCliente" (selectionChange)="onClienteSelect($event.value)">
+                <mat-option value="todos">{{ 'cv_search_todos_clientes' | translate:'cargar_visita' }}</mat-option>
+                <mat-option *ngFor="let cliente of clientes" [value]="cliente">
+                    {{ cliente }}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+            <mat-label>{{ 'cv_search_ordenar_por' | translate:'cargar_visita' }}</mat-label>
+            <mat-select [ngModel]="orderBy" (selectionChange)="onOrderSelect($event.value)">
+                <mat-option value="default">{{ 'cv_search_orden_default' | translate:'cargar_visita' }}</mat-option>
+                <mat-option value="nombreAsc">{{ 'cv_search_orden_nombre_asc' | translate:'cargar_visita' }}</mat-option>
+                <mat-option value="nombreDesc">{{ 'cv_search_orden_nombre_desc' | translate:'cargar_visita' }}</mat-option>
+                <mat-option value="ultimaVisitaDesc">{{ 'cv_search_orden_visita_desc' | translate:'cargar_visita' }}</mat-option>
+                <mat-option value="codigoAsc">{{ 'cv_search_orden_codigo_asc' | translate:'cargar_visita' }}</mat-option>
+            </mat-select>
+        </mat-form-field>
+    </div>
+
+    <mat-action-row class="px-4 sm:px-6 py-3">
+        <div class="flex items-center justify-between w-full gap-3">
+            <span class="text-sm text-secondary sm:hidden">
+                {{ totalResultados }} {{ (totalResultados === 1 ? 'cv_search_obra_singular' : 'cv_search_obra_plural') | translate:'cargar_visita' }}
+            </span>
+            <div class="flex items-center justify-end gap-2 ml-auto">
+                <button
+                    mat-stroked-button
+                    type="button"
+                    (click)="onClearClick()"
+                    [matTooltip]="'cv_search_limpiar_filtros' | translate:'cargar_visita'">
+                    <span class="inline-flex items-center gap-2 text-base">
+                        <mat-icon class="icon-size-4" svgIcon="heroicons_outline:x-mark"></mat-icon>
+                        <span>{{ 'cv_limpiar' | translate:'cargar_visita' }}</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </mat-action-row>
+</mat-expansion-panel>

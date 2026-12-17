@@ -1,0 +1,146 @@
+<div class="flex flex-col gap-6">
+    <div class="rounded-2xl border bg-card shadow-md p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <mat-icon class="icon-size-5 text-primary-500 shrink-0" svgIcon="heroicons_outline:sun"></mat-icon>
+                <h3 class="text-lg font-semibold text-default m-0">
+                    {{ 'cv_clima_titulo' | translate:'cargar_visita' }}
+                </h3>
+            </div>
+            <span *ngIf="guardandoClima" class="inline-flex items-center gap-2 text-sm text-secondary">
+                <mat-spinner diameter="16"></mat-spinner>
+                <span>{{ 'cv_guardando' | translate:'cargar_visita' }}</span>
+            </span>
+        </div>
+
+        <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <button
+                    type="button"
+                    *ngFor="let clima of opcionesClima"
+                    [disabled]="guardandoClima"
+                    (click)="seleccionarClima(clima)"
+                    class="px-3.5 py-1.5 rounded-full text-sm font-medium border transition-colors cursor-pointer"
+                    [ngClass]="climaActual === clima
+                        ? 'bg-primary-500 text-white border-primary-500 shadow-md'
+                        : 'bg-default text-default hover:bg-hover'">
+                    {{ clima }}
+                </button>
+
+                <button
+                    *ngIf="esClimaPersonalizado && !mostrarClimaPersonalizado"
+                    type="button"
+                    (click)="abrirClimaPersonalizado()"
+                    class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-sm font-medium border bg-primary-500 text-white border-primary-500 shadow-md cursor-pointer"
+                    [matTooltip]="'cv_clima_editar_personalizada_tooltip' | translate:'cargar_visita'">
+                    <span>{{ climaActual }}</span>
+                    <mat-icon class="icon-size-4" svgIcon="heroicons_outline:pencil"></mat-icon>
+                </button>
+
+                <button
+                    type="button"
+                    [disabled]="guardandoClima"
+                    (click)="abrirClimaPersonalizado()"
+                    class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-sm font-medium border border-dashed border-primary-500/60 text-primary-600 dark:text-primary-400 bg-primary-500/5 hover:bg-primary-500/10 transition-colors cursor-pointer">
+                    <mat-icon class="icon-size-4" svgIcon="heroicons_outline:plus"></mat-icon>
+                    <span>{{ (esClimaPersonalizado ? 'cv_clima_cambiar_personalizada' : 'cv_clima_agregar_personalizada') | translate:'cargar_visita' }}</span>
+                </button>
+            </div>
+
+            <div *ngIf="mostrarClimaPersonalizado" class="rounded-xl border bg-default p-4 mt-3 space-y-3">
+                <div class="pt-1">
+                    <fwk-dynamic-form-component
+                        [parentForm]="climaPersonalizadoForm"
+                        [fields]="climaPersonalizadoFields"
+                        [entity]="climaPersonalizadoEntity"
+                        [isEdit]="true">
+                    </fwk-dynamic-form-component>
+                </div>
+                <div class="flex items-center justify-end gap-2">
+                    <button mat-stroked-button type="button" [disabled]="guardandoClima" (click)="cancelarClimaPersonalizado()">
+                        {{ 'cv_cancelar' | translate:'cargar_visita' }}
+                    </button>
+                    <button
+                        mat-flat-button
+                        color="primary"
+                        type="button"
+                        class="!px-4"
+                        [disabled]="guardandoClima"
+                        (click)="guardarClimaPersonalizado()">
+                        <span class="inline-flex items-center gap-2 text-base">
+                            <mat-icon class="icon-size-4" svgIcon="heroicons_outline:check"></mat-icon>
+                            <span>{{ 'cv_clima_guardar_btn' | translate:'cargar_visita' }}</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="rounded-2xl border bg-card shadow-md p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <mat-icon class="icon-size-5 text-primary-500 shrink-0" svgIcon="heroicons_outline:document-text"></mat-icon>
+                <h3 class="text-lg font-semibold text-default m-0">
+                    {{ 'cv_obs_general_titulo' | translate:'cargar_visita' }}
+                </h3>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span *ngIf="guardandoObsGeneral" class="inline-flex items-center gap-2 text-sm text-secondary">
+                    <mat-spinner diameter="16"></mat-spinner>
+                    <span>{{ 'cv_guardando' | translate:'cargar_visita' }}</span>
+                </span>
+
+                <button
+                    *ngIf="observacionesGenerales"
+                    mat-icon-button
+                    color="primary"
+                    type="button"
+                    [disabled]="guardandoObsGeneral"
+                    [matTooltip]="'cv_obs_general_editar' | translate:'cargar_visita'"
+                    [attr.aria-label]="'cv_obs_general_editar' | translate:'cargar_visita'"
+                    (click)="editarObsGeneral.emit()">
+                    <mat-icon class="icon-size-5 !text-primary-500" svgIcon="heroicons_outline:pencil-square"></mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <div *ngIf="observacionesGenerales; else sinObsGeneral"
+            class="rounded-xl border bg-default p-4 text-base text-default leading-relaxed whitespace-pre-line">
+            {{ observacionesGenerales }}
+        </div>
+
+        <ng-template #sinObsGeneral>
+            <div
+                (click)="!guardandoObsGeneral && editarObsGeneral.emit()"
+                class="rounded-xl border-2 border-dashed border bg-default hover:border-primary-400 transition-colors p-5 sm:p-6 flex flex-col items-center justify-center text-center gap-3 cursor-pointer">
+                <div class="p-3 rounded-full bg-primary-100 dark:bg-primary-900/30">
+                    <mat-icon color="primary" class="icon-size-7 !text-primary-500" svgIcon="heroicons_outline:document-text"></mat-icon>
+                </div>
+
+                <div class="space-y-1">
+                    <p class="text-base font-semibold text-default m-0">
+                        {{ 'cv_obs_general_subtitulo' | translate:'cargar_visita' }}
+                    </p>
+                    <p class="text-sm text-secondary m-0">
+                        {{ 'cv_obs_general_vacio' | translate:'cargar_visita' }}
+                    </p>
+                </div>
+
+                <button
+                    mat-stroked-button
+                    color="primary"
+                    type="button"
+                    class="!px-5 mt-1"
+                    [disabled]="guardandoObsGeneral"
+                    (click)="$event.stopPropagation(); editarObsGeneral.emit()">
+                    <span class="inline-flex items-center justify-center gap-2 text-md">
+                        <mat-icon class="icon-size-4" svgIcon="heroicons_outline:plus"></mat-icon>
+                        <span>{{ 'cv_obs_general_agregar' | translate:'cargar_visita' }}</span>
+                    </span>
+                </button>
+            </div>
+        </ng-template>
+    </div>
+</div>
