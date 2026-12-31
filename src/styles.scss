@@ -13,13 +13,40 @@
  * Cambiando estos valores aquí se actualiza automáticamente toda la app.
  * ------------------------------------------------------------------ */
 :root {
-  --fwk-primary: #EF7D0A;
-  --fwk-primary-rgb: 239, 125, 10;
-  --fwk-accent: #EF7D0A;
-  --fwk-accent-rgb: 239, 125, 10;
+  --fwk-primary: #ef7d00;
+  --fwk-primary-rgb: 239, 125, 0;
+  --fwk-accent: #ef7d00;
+  --fwk-accent-rgb: 239, 125, 0;
+  --fwk-text-default: #000000;
+  --fwk-text-default-rgb: 0, 0, 0;
+  --fwk-sidebar-bg: #000000;
+}
 
-  /* Color del sidebar / navegación vertical (gris oscuro) */
-  --fwk-sidebar-bg: #18181b;
+.dark {
+  --fwk-bg-default: #0e0e0e;
+  --fwk-bg-default-rgb: 14, 14, 14;
+  --fwk-bg-app-bar: #0e0e0e;
+  --fwk-bg-app-bar-rgb: 14, 14, 14;
+  --fwk-bg-card: #161616;
+  --fwk-bg-card-rgb: 22, 22, 22;
+  --fwk-bg-dialog: #161616;
+  --fwk-bg-dialog-rgb: 22, 22, 22;
+  --fwk-border: rgba(255, 255, 255, 0.18);
+  --fwk-border-rgb: 255, 255, 255;
+  --fwk-divider: rgba(255, 255, 255, 0.18);
+  --fwk-divider-rgb: 255, 255, 255;
+
+  *,
+  ::before,
+  ::after {
+    --tw-border-opacity: 0.18 !important;
+  }
+
+  fwk-search .mat-expansion-panel,
+  app-obra-search-panel .mat-expansion-panel {
+    border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -109,7 +136,68 @@ fwk-vertical-navigation.dark,
 fwk-vertical-navigation.bg-gray-900,
 fwk-vertical-navigation .fwk-vertical-navigation-wrapper,
 fwk-vertical-navigation .fwk-vertical-navigation-aside-wrapper {
-  background-color: var(--fwk-sidebar-bg, #18181b) !important;
+  background-color: var(--fwk-sidebar-bg, #000000) !important;
+}
+
+.dark fwk-vertical-navigation .fwk-vertical-navigation-wrapper {
+  border-right: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Superficies de Material en modo oscuro (menús, selects, diálogos y toggles) */
+.dark {
+  .mat-mdc-menu-panel {
+    --mat-menu-container-color: var(--fwk-bg-card, #161616) !important;
+    background-color: var(--fwk-bg-card, #161616) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+
+    .mat-mdc-menu-item:hover:not([disabled]) {
+      background-color: rgba(255, 255, 255, 0.06) !important;
+    }
+
+    mat-divider {
+      --mat-divider-color: rgba(255, 255, 255, 0.1) !important;
+      border-top-color: rgba(255, 255, 255, 0.1) !important;
+    }
+  }
+
+  .mat-mdc-select-panel,
+  .mat-mdc-autocomplete-panel {
+    --mat-select-panel-background-color: var(--fwk-bg-card, #161616) !important;
+    --mat-autocomplete-background-color: var(--fwk-bg-card, #161616) !important;
+    background-color: var(--fwk-bg-card, #161616) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .mat-mdc-dialog-surface {
+    --mdc-dialog-container-color: var(--fwk-bg-dialog, #161616) !important;
+    background-color: var(--fwk-bg-dialog, #161616) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .mat-button-toggle-group,
+  .mat-mdc-button-toggle-group {
+    background-color: transparent !important;
+
+    .mat-button-toggle,
+    .mat-mdc-button-toggle {
+      background-color: #202020 !important;
+      color: #a3a3a3 !important;
+
+      &:hover {
+        background-color: #2a2a2a !important;
+      }
+
+      &.mat-button-toggle-checked,
+      &.mat-mdc-button-toggle-checked {
+        background-color: #2e2e2e !important;
+        color: var(--fwk-primary) !important;
+
+        .mat-icon {
+          color: var(--fwk-primary) !important;
+        }
+      }
+    }
+  }
 }
 
 fwk-vertical-navigation {
@@ -162,5 +250,14 @@ user .bg-blue-600,
       height: 100dvh !important;
       max-height: 100dvh !important;
     }
+  }
+}
+
+.mat-expansion-panel-header {
+  --mat-expansion-header-indicator-color: var(--fwk-text-default);
+
+  .mat-expansion-indicator::after {
+    color: var(--fwk-text-default) !important;
+    border-color: var(--fwk-text-default) !important;
   }
 }

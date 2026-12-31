@@ -56,7 +56,7 @@ export class FotoEditorDialogComponent implements AfterViewInit {
 
     readonly colores: { hex: string; labelKey: string }[] = [
         { hex: '#ef4444', labelKey: 'cv_editor_color_rojo' },
-        { hex: '#EF7D0A', labelKey: 'cv_editor_color_naranja' },
+        { hex: '#ef7d00', labelKey: 'cv_editor_color_naranja' },
         { hex: '#facc15', labelKey: 'cv_editor_color_amarillo' },
         { hex: '#22c55e', labelKey: 'cv_editor_color_verde' },
         { hex: '#ffffff', labelKey: 'cv_editor_color_blanco' },
@@ -331,7 +331,7 @@ export class FotoEditorDialogComponent implements AfterViewInit {
         ctx.fillRect(0, rect.y, rect.x, rect.h);
         ctx.fillRect(rect.x + rect.w, rect.y, cw - (rect.x + rect.w), rect.h);
 
-        ctx.strokeStyle = '#EF7D0A';
+        ctx.strokeStyle = '#ef7d00';
         ctx.lineWidth = Math.max(3, Math.round(Math.max(cw, ch) * 0.004));
         ctx.setLineDash([12, 8]);
         ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);

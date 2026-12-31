@@ -1,17 +1,24 @@
 import { Component, ViewEncapsulation, ChangeDetectionStrategy, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
-import { User, UserService, AuthService, I18nService, TranslatePipe } from '@fwk/core';
-import { RouterLink } from '@angular/router';
+import { User, UserService, I18nService, TranslatePipe } from '@fwk/core';
 import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { WELCOME_DATA, WELCOME_SHORTCUTS } from './welcome.data';
-import { WelcomeSection, WelcomeShortcut } from './welcome.types';
+import { CargarVisitaService } from '../../resources/cargar_visita/service/cargar_visita.service';
+import { ObraItem } from '../../resources/cargar_visita/models/cargar_visita.model';
 
 @Component({
     selector: 'welcome',
     standalone: true,
-    imports: [CommonModule, RouterLink, MatIconModule, MatTooltipModule, TranslatePipe],
+    imports: [
+        CommonModule,
+        MatIconModule,
+        MatProgressSpinnerModule,
+        MatTooltipModule,
+        TranslatePipe,
+    ],
     templateUrl: './welcome.component.html',
     styleUrls: ['./welcome.component.scss'],
     encapsulation: ViewEncapsulation.None,
@@ -20,14 +27,15 @@ import { WelcomeSection, WelcomeShortcut } from './welcome.types';
 export class WelcomeComponent implements OnInit {
     user$: Observable<User>;
     currentUser: User | null = null;
-    sections: WelcomeSection[] = [];
-    shortcuts: WelcomeShortcut[] = [];
+    obras: ObraItem[] = [];
+    cargandoObras = true;
     appName = 'AZIMUT';
     appLogo = 'assets/images/logo/logo-azimut-sm.svg';
 
     private _userService = inject(UserService);
-    private _authService = inject(AuthService);
     private _i18nService = inject(I18nService);
+    private _visitaService = inject(CargarVisitaService);
+    private _router = inject(Router);
     private _cdr = inject(ChangeDetectorRef);
 
     constructor() {
@@ -37,9 +45,43 @@ export class WelcomeComponent implements OnInit {
     ngOnInit(): void {
         this.user$.subscribe(u => {
             this.currentUser = u;
-            this.filterSectionsByPermission();
             this._cdr.markForCheck();
         });
+
+        this.cargarObras();
+    }
+
+    private cargarObras(): void {
+        this.cargandoObras = true;
+        this._visitaService.getObras().subscribe({
+            next: obras => {
+                this.obras = obras ?? [];
+                this.cargandoObras = false;
+
+                if (this.obras.length === 1) {
+                    this.abrirObra(this.obras[0]);
+                    return;
+                }
+
+                this._cdr.markForCheck();
+            },
+            error: err => {
+                console.error('Error cargando obras en inicio:', err);
+                this.obras = [];
+                this.cargandoObras = false;
+                this._cdr.markForCheck();
+            },
+        });
+    }
+
+    abrirObra(obra: ObraItem): void {
+        this._router.navigate(['/cargar-visita'], {
+            queryParams: { obraId: obra.id },
+        });
+    }
+
+    trackByObraId(_index: number, obra: ObraItem): number {
+        return obra.id;
     }
 
     get timeGreeting(): string {
@@ -48,10 +90,10 @@ export class WelcomeComponent implements OnInit {
             const formatter = new Intl.DateTimeFormat('es-AR', {
                 timeZone: 'America/Argentina/Buenos_Aires',
                 hour: 'numeric',
-                hour12: false
+                hour12: false,
             });
             hour = parseInt(formatter.format(new Date()), 10);
-        } catch (e) {
+        } catch {
             hour = new Date().getHours();
         }
 
@@ -76,30 +118,5 @@ export class WelcomeComponent implements OnInit {
 
     get bannerSubtitle(): string {
         return this._i18nService.translate('welcome_banner_subtitle');
-    }
-
-    private filterSectionsByPermission(): void {
-        const filteredSections = WELCOME_DATA.map(section => {
-            const allowedItems = section.items.filter(item => {
-                if (!item.permission) {
-                    return true;
-                }
-                return this._authService.hasPermission(item.permission);
-            });
-
-            return {
-                ...section,
-                items: allowedItems
-            };
-        });
-
-        this.sections = filteredSections.filter(section => section.items.length > 0);
-
-        this.shortcuts = WELCOME_SHORTCUTS.filter(item => {
-            if (!item.permission) {
-                return true;
-            }
-            return this._authService.hasPermission(item.permission);
-        });
     }
 }

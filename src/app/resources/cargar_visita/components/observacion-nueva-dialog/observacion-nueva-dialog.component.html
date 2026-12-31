@@ -15,15 +15,31 @@
     </div>
 
     <div class="overflow-y-auto px-5 sm:px-6 py-5 flex flex-col gap-6">
-        <fwk-alert *ngIf="tieneUbicacionPrecargada" type="info" appearance="soft" [showIcon]="true">
-            <div class="space-y-1">
-                <div *ngIf="ultimaUbicacionTexto">
-                    <span>{{ 'cv_obs_ultimo_sector' | translate:'cargar_visita' }} </span>
-                    <strong>{{ ultimaUbicacionTexto }}</strong>
-                </div>
-                <div>{{ 'cv_obs_dialog_ubicacion_precargada' | translate:'cargar_visita' }}</div>
+        <div *ngIf="tieneUbicacionPrecargada"
+            class="rounded-xl border border-[#ef7d00]/40 bg-[#ef7d00]/10 p-3.5 space-y-2">
+            <div class="flex items-center gap-2 text-sm font-semibold text-default">
+                <mat-icon class="icon-size-4 text-[#ef7d00] shrink-0" svgIcon="heroicons_outline:map-pin"></mat-icon>
+                <span>{{ 'cv_obs_ultimo_sector' | translate:'cargar_visita' }}</span>
             </div>
-        </fwk-alert>
+            <div class="flex flex-wrap items-center gap-2">
+                <span *ngIf="precargadaPiso"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs sm:text-sm font-semibold border border-[#ef7d00]/40 bg-card text-default">
+                    <mat-icon class="icon-size-4 text-[#ef7d00] shrink-0" svgIcon="heroicons_outline:building-office"></mat-icon>
+                    <span>{{ precargadaPiso }}</span>
+                </span>
+                <span *ngIf="precargadaLocal"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs sm:text-sm font-semibold border border-[#ef7d00]/40 bg-card text-default">
+                    <mat-icon class="icon-size-4 text-[#ef7d00] shrink-0" svgIcon="heroicons_outline:map-pin"></mat-icon>
+                    <span>{{ precargadaLocal }}</span>
+                </span>
+                <span *ngIf="precargadaRubro"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs sm:text-sm font-semibold border border-[#ef7d00]/40 bg-card text-default">
+                    <mat-icon class="icon-size-4 text-[#ef7d00] shrink-0" svgIcon="heroicons_outline:wrench-screwdriver"></mat-icon>
+                    <span>{{ precargadaRubro }}</span>
+                </span>
+            </div>
+            <p class="m-0 text-xs text-secondary">{{ 'cv_obs_dialog_ubicacion_precargada' | translate:'cargar_visita' }}</p>
+        </div>
 
         <div class="pt-2">
             <fwk-dynamic-form-component

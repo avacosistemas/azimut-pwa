@@ -19,7 +19,17 @@ export const APP_I18N_DEF: I18n = {
     welcome_greeting_night: '¡Buenas noches',
     welcome_role_admin: 'Administrador',
     welcome_role_user: 'Usuario',
-    welcome_banner_subtitle: 'Te damos la bienvenida al sistema. Desde aquí podrás acceder a tus herramientas y gestionar tu cuenta de forma simple.',
+    welcome_banner_subtitle: 'Seleccioná una obra para iniciar una visita técnica y registrar observaciones.',
+
+    // Welcome Module - Obras
+    welcome_obras_titulo: 'Obras disponibles',
+    welcome_obras_subtitulo: 'Tocá una obra para iniciar la visita técnica.',
+    welcome_obras_cargando: 'Cargando obras disponibles...',
+    welcome_obras_vacio_titulo: 'No tenés obras asignadas por el momento.',
+    welcome_obras_vacio_subtitulo: 'Consultá con el administrador si necesitás acceso a una obra.',
+    welcome_obras_ultima_visita: 'Última visita',
+    welcome_obras_sin_registros: 'Sin registros',
+    welcome_obras_iniciar_visita: 'Iniciar visita',
 
     // Welcome Module - Shortcuts
     welcome_shortcut_cuenta_title: 'Mi Cuenta',

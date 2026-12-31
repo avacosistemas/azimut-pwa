@@ -1,5 +1,6 @@
 import { Component, EventEmitter, OnInit, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { forkJoin, tap, catchError, EMPTY } from 'rxjs';
 import {
@@ -69,6 +70,8 @@ export class CargarVisitaComponent implements OnInit, CustomPageComponent {
     private _dialogService = inject(DialogService);
     private _dialog = inject(MatDialog);
     private _i18n = inject(I18nService);
+    private _route = inject(ActivatedRoute);
+    private _router = inject(Router);
     private _pageWrapper = inject(PageComponentWrapperComponent, { optional: true });
 
     readonly PERMISO_ENVIO_INFORME = 'VISITA_CONSULTA_ENVIO_INFORME';
@@ -172,9 +175,40 @@ export class CargarVisitaComponent implements OnInit, CustomPageComponent {
             return null;
         }
         const piso = this.pisos.find(p => p.id === pisoId)?.nombre;
-        const rubro = this.rubrosSectores.find(r => r.id === rubroSectorId)?.nombre;
         const local = this.locales.find(l => l.id === localId)?.nombre;
-        return [piso, rubro, local].filter(Boolean).join(' · ');
+        const rubro = this.rubrosSectores.find(r => r.id === rubroSectorId)?.nombre;
+        return [piso, local, rubro].filter(Boolean).join(' · ');
+    }
+
+    private getUltimaUbicacionStorageKey(idObra: number): string {
+        return `azimut_cv_ultima_ubicacion_${idObra}`;
+    }
+
+    private guardarUltimaUbicacion(idObra: number, ubicacion: UltimaUbicacion): void {
+        this.ultimaUbicacion = { ...ubicacion };
+        try {
+            localStorage.setItem(this.getUltimaUbicacionStorageKey(idObra), JSON.stringify(ubicacion));
+        } catch {
+            //
+        }
+    }
+
+    private restaurarUltimaUbicacion(idObra: number): void {
+        try {
+            const raw = localStorage.getItem(this.getUltimaUbicacionStorageKey(idObra));
+            if (!raw) {
+                return;
+            }
+            const parsed = JSON.parse(raw) as Partial<UltimaUbicacion>;
+            const pisoId = this.pisos.some(p => p.id === parsed.pisoId) ? (parsed.pisoId ?? null) : null;
+            const localId = this.locales.some(l => l.id === parsed.localId) ? (parsed.localId ?? null) : null;
+            const rubroSectorId = this.rubrosSectores.some(r => r.id === parsed.rubroSectorId)
+                ? (parsed.rubroSectorId ?? null)
+                : null;
+            this.ultimaUbicacion = { pisoId, localId, rubroSectorId };
+        } catch {
+            //
+        }
     }
 
     limpiarFiltrosObra(): void {
@@ -185,10 +219,25 @@ export class CargarVisitaComponent implements OnInit, CustomPageComponent {
 
     cargarObras(): void {
         this.cargandoObras = true;
+        const obraIdParam = this._route.snapshot.queryParamMap.get('obraId');
+        const obraIdInicial = obraIdParam ? Number(obraIdParam) : null;
+
         this._visitaService.getObras().subscribe({
             next: obras => {
                 this.obras = obras;
                 this.cargandoObras = false;
+
+                if (obraIdInicial) {
+                    const obraEncontrada = this.obras.find(o => o.id === obraIdInicial);
+                    this._router.navigate([], {
+                        relativeTo: this._route,
+                        queryParams: {},
+                        replaceUrl: true,
+                    });
+                    if (obraEncontrada) {
+                        this.seleccionarObra(obraEncontrada);
+                    }
+                }
             },
             error: err => {
                 console.error('Error cargando obras:', err);
@@ -272,6 +321,7 @@ export class CargarVisitaComponent implements OnInit, CustomPageComponent {
                 this.pisos = combos.pisos;
                 this.rubrosSectores = combos.rubrosSectores;
                 this.locales = combos.locales;
+                this.restaurarUltimaUbicacion(idObra);
                 this.cargandoDatosVisita = false;
             },
             error: err => {
@@ -372,11 +422,11 @@ export class CargarVisitaComponent implements OnInit, CustomPageComponent {
                 return;
             }
 
-            this.ultimaUbicacion = {
+            this.guardarUltimaUbicacion(this.visitaActiva.idObra, {
                 pisoId: result.piso.id,
                 rubroSectorId: result.rubroSector.id,
                 localId: result.local.id,
-            };
+            });
 
             const nuevaObs: ObservacionItem = {
                 id: `NEW_${Date.now()}`,
@@ -431,6 +481,12 @@ export class CargarVisitaComponent implements OnInit, CustomPageComponent {
             if (!result || !this.visitaActiva) {
                 return;
             }
+
+            this.guardarUltimaUbicacion(this.visitaActiva.idObra, {
+                pisoId: result.piso.id,
+                rubroSectorId: result.rubroSector.id,
+                localId: result.local.id,
+            });
 
             const actualizada: ObservacionItem = {
                 ...obs,

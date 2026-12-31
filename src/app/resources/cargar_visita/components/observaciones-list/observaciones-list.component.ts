@@ -1,12 +1,17 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { I18nService, TranslatePipe } from '@fwk/core';
 import {
+    ComboItem,
     EstadoObservacion,
     ObservacionImagen,
     ObservacionItem,
@@ -14,16 +19,26 @@ import {
 } from '../../models/cargar_visita.model';
 import { FotoLightboxDialogComponent } from '../foto-manager/foto-lightbox-dialog/foto-lightbox-dialog.component';
 
-export type FiltroObservacion = 'TODAS' | 'PREVIAS' | 'NUEVAS';
+export type FiltroObservacion = 'TODAS' | 'ACTIVAS' | 'NUEVAS';
+
+const ESTADOS_INACTIVOS: ReadonlySet<EstadoObservacion> = new Set([
+    'RESUELTA',
+    'CONFORME',
+    'CERRADA',
+]);
 
 @Component({
     selector: 'app-observaciones-list',
     standalone: true,
     imports: [
         CommonModule,
+        FormsModule,
         MatButtonModule,
+        MatFormFieldModule,
         MatIconModule,
+        MatInputModule,
         MatProgressSpinnerModule,
+        MatSelectModule,
         MatTooltipModule,
         MatDialogModule,
         TranslatePipe,
@@ -35,6 +50,9 @@ export class ObservacionesListComponent {
     private _i18n = inject(I18nService);
 
     @Input() observaciones: ObservacionItem[] = [];
+    @Input() pisos: ComboItem[] = [];
+    @Input() rubrosSectores: ComboItem[] = [];
+    @Input() locales: ComboItem[] = [];
     @Input() loading = false;
     @Input() ultimaUbicacionTexto: string | null = null;
 
@@ -44,6 +62,11 @@ export class ObservacionesListComponent {
     @Output() eliminarNueva = new EventEmitter<ObservacionItem>();
 
     filtro: FiltroObservacion = 'TODAS';
+    filtroRubroId: number | null = null;
+    filtroPisoId: number | null = null;
+    filtroLocalId: number | null = null;
+    filtroTexto = '';
+    mostrarFiltrosAvanzados = false;
 
     abrirLightbox(imagenes: ObservacionImagen[], index: number): void {
         if (!imagenes || imagenes.length === 0) {
@@ -61,22 +84,127 @@ export class ObservacionesListComponent {
         });
     }
 
-    get observacionesFiltradas(): ObservacionItem[] {
-        if (this.filtro === 'PREVIAS') {
-            return this.observaciones.filter(o => !o.esNueva);
-        }
-        if (this.filtro === 'NUEVAS') {
-            return this.observaciones.filter(o => o.esNueva);
-        }
-        return this.observaciones;
+    private esActiva(obs: ObservacionItem): boolean {
+        return !ESTADOS_INACTIVOS.has(obs.estado);
     }
 
-    get cantidadPrevias(): number {
-        return this.observaciones.filter(o => !o.esNueva).length;
+    get pisosDisponibles(): ComboItem[] {
+        return this.mergeCombos(this.pisos, this.observaciones.map(o => o.piso));
+    }
+
+    get rubrosDisponibles(): ComboItem[] {
+        return this.mergeCombos(this.rubrosSectores, this.observaciones.map(o => o.rubroSector));
+    }
+
+    get localesDisponibles(): ComboItem[] {
+        return this.mergeCombos(this.locales, this.observaciones.map(o => o.local));
+    }
+
+    private mergeCombos(base: ComboItem[], extra: (ComboItem | undefined)[]): ComboItem[] {
+        const map = new Map<number, ComboItem>();
+        for (const item of base ?? []) {
+            if (item && item.id != null) {
+                map.set(item.id, item);
+            }
+        }
+        for (const item of extra ?? []) {
+            if (item && item.id != null && !map.has(item.id)) {
+                map.set(item.id, item);
+            }
+        }
+        return Array.from(map.values());
+    }
+
+    get observacionesFiltradas(): ObservacionItem[] {
+        const term = this.filtroTexto.trim().toLowerCase();
+
+        return this.observaciones.filter(o => {
+            if (this.filtro === 'ACTIVAS' && !this.esActiva(o)) {
+                return false;
+            }
+            if (this.filtro === 'NUEVAS' && !o.esNueva) {
+                return false;
+            }
+            if (this.filtroRubroId !== null && o.rubroSector?.id !== this.filtroRubroId) {
+                return false;
+            }
+            if (this.filtroPisoId !== null && o.piso?.id !== this.filtroPisoId) {
+                return false;
+            }
+            if (this.filtroLocalId !== null && o.local?.id !== this.filtroLocalId) {
+                return false;
+            }
+            if (term) {
+                const haystack = [
+                    o.texto,
+                    o.codigo,
+                    o.piso?.nombre,
+                    o.local?.nombre,
+                    o.rubroSector?.nombre,
+                    o.comentario,
+                ]
+                    .filter(Boolean)
+                    .join(' ')
+                    .toLowerCase();
+                if (!haystack.includes(term)) {
+                    return false;
+                }
+            }
+            return true;
+        });
+    }
+
+    get cantidadActivas(): number {
+        return this.observaciones.filter(o => this.esActiva(o)).length;
     }
 
     get cantidadNuevas(): number {
         return this.observaciones.filter(o => o.esNueva).length;
+    }
+
+    get cantidadFiltrosOcultosActivos(): number {
+        let count = 0;
+        if (this.filtroPisoId !== null) count++;
+        if (this.filtroLocalId !== null) count++;
+        if (this.filtroTexto.trim().length > 0) count++;
+        return count;
+    }
+
+    get pisoSeleccionadoNombre(): string | null {
+        if (this.filtroPisoId === null) return null;
+        return this.pisosDisponibles.find(p => p.id === this.filtroPisoId)?.nombre ?? null;
+    }
+
+    get localSeleccionadoNombre(): string | null {
+        if (this.filtroLocalId === null) return null;
+        return this.localesDisponibles.find(l => l.id === this.filtroLocalId)?.nombre ?? null;
+    }
+
+    get rubroSeleccionadoNombre(): string | null {
+        if (this.filtroRubroId === null) return null;
+        return this.rubrosDisponibles.find(r => r.id === this.filtroRubroId)?.nombre ?? null;
+    }
+
+    get hayFiltrosActivos(): boolean {
+        return (
+            this.filtro !== 'TODAS' ||
+            this.filtroRubroId !== null ||
+            this.filtroPisoId !== null ||
+            this.filtroLocalId !== null ||
+            this.filtroTexto.trim().length > 0
+        );
+    }
+
+    limpiarFiltros(): void {
+        this.filtro = 'TODAS';
+        this.filtroRubroId = null;
+        this.filtroPisoId = null;
+        this.filtroLocalId = null;
+        this.filtroTexto = '';
+    }
+
+    trackByObsId(_index: number, obs: ObservacionItem): number | string {
+        return obs.id;
     }
 
     getPrioridadClass(prioridad: PrioridadObservacion): string {

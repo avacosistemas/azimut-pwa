@@ -7,7 +7,6 @@ import { MatIconModule } from '@angular/material/icon';
 import {
     DynamicField,
     DynamicFormComponent,
-    FwkAlertComponent,
     I18nService,
     TranslatePipe,
 } from '@fwk/core';
@@ -47,7 +46,6 @@ export interface ObservacionNuevaDialogResult {
         MatButtonModule,
         MatIconModule,
         DynamicFormComponent,
-        FwkAlertComponent,
         FotoManagerComponent,
         TranslatePipe,
     ],
@@ -66,7 +64,9 @@ export class ObservacionNuevaDialogComponent implements OnInit {
     imagenes: ObservacionImagen[] = [];
     procesandoImagenes = false;
     tieneUbicacionPrecargada = false;
-    ultimaUbicacionTexto: string | null = null;
+    precargadaPiso: string | null = null;
+    precargadaLocal: string | null = null;
+    precargadaRubro: string | null = null;
     esEdicion = false;
 
     constructor(@Inject(MAT_DIALOG_DATA) public data: ObservacionNuevaDialogData) {}
@@ -81,28 +81,29 @@ export class ObservacionNuevaDialogComponent implements OnInit {
 
         if (obs) {
             this.tieneUbicacionPrecargada = false;
-            this.ultimaUbicacionTexto = null;
+            this.precargadaPiso = null;
+            this.precargadaLocal = null;
+            this.precargadaRubro = null;
             this.imagenes = (obs.imagenes ?? []).map(img => ({ ...img }));
             this.entity = {
                 pisoId: obs.piso?.id ?? null,
-                rubroSectorId: obs.rubroSector?.id ?? null,
                 localId: obs.local?.id ?? null,
-                prioridad: obs.prioridad,
+                rubroSectorId: obs.rubroSector?.id ?? null,
+                prioridad: obs.prioridad ?? ('MEDIA' as PrioridadObservacion),
                 texto: obs.texto ?? '',
             };
         } else {
             const { pisoId, rubroSectorId, localId } = this.data.ultimaUbicacion;
             this.tieneUbicacionPrecargada = !!(pisoId || rubroSectorId || localId);
             if (this.tieneUbicacionPrecargada) {
-                const piso = this.data.pisos.find(p => p.id === pisoId)?.nombre;
-                const rubro = this.data.rubrosSectores.find(r => r.id === rubroSectorId)?.nombre;
-                const local = this.data.locales.find(l => l.id === localId)?.nombre;
-                this.ultimaUbicacionTexto = [piso, rubro, local].filter(Boolean).join(' · ') || null;
+                this.precargadaPiso = this.data.pisos.find(p => p.id === pisoId)?.nombre ?? null;
+                this.precargadaLocal = this.data.locales.find(l => l.id === localId)?.nombre ?? null;
+                this.precargadaRubro = this.data.rubrosSectores.find(r => r.id === rubroSectorId)?.nombre ?? null;
             }
             this.entity = {
                 pisoId: pisoId ?? null,
-                rubroSectorId: rubroSectorId ?? null,
                 localId: localId ?? null,
+                rubroSectorId: rubroSectorId ?? null,
                 prioridad: 'MEDIA' as PrioridadObservacion,
                 texto: '',
             };
@@ -111,8 +112,8 @@ export class ObservacionNuevaDialogComponent implements OnInit {
         this.fields = [
             {
                 key: 'pisoId',
-                labelKey: 'cv_obs_campo_piso',
-                label: this.t('cv_obs_campo_piso'),
+                labelKey: 'cv_obs_filtro_piso_nivel',
+                label: this.t('cv_obs_filtro_piso_nivel'),
                 controlType: 'select',
                 required: true,
                 colSpan: 2,
@@ -121,20 +122,6 @@ export class ObservacionNuevaDialogComponent implements OnInit {
                     elementLabel: 'nombre',
                     elementValue: 'id',
                     fromData: this.data.pisos,
-                },
-            },
-            {
-                key: 'rubroSectorId',
-                labelKey: 'cv_obs_campo_rubro_sector',
-                label: this.t('cv_obs_campo_rubro_sector'),
-                controlType: 'select',
-                required: true,
-                colSpan: 2,
-                options: {
-                    handlerSourceData: false,
-                    elementLabel: 'nombre',
-                    elementValue: 'id',
-                    fromData: this.data.rubrosSectores,
                 },
             },
             {
@@ -152,11 +139,26 @@ export class ObservacionNuevaDialogComponent implements OnInit {
                 },
             },
             {
+                key: 'rubroSectorId',
+                labelKey: 'cv_obs_campo_rubro_sector',
+                label: this.t('cv_obs_campo_rubro_sector'),
+                controlType: 'select',
+                required: true,
+                colSpan: 2,
+                options: {
+                    handlerSourceData: false,
+                    elementLabel: 'nombre',
+                    elementValue: 'id',
+                    fromData: this.data.rubrosSectores,
+                },
+            },
+            {
                 key: 'prioridad',
                 labelKey: 'cv_obs_campo_prioridad',
                 label: this.t('cv_obs_campo_prioridad'),
                 controlType: 'select',
                 required: true,
+                value: this.entity['prioridad'] ?? 'MEDIA',
                 colSpan: 2,
                 options: {
                     handlerSourceData: false,
